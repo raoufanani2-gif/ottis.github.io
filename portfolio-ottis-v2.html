@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ottis — Développeur Web & Formateur</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080B0F;
+  --bg2: #0F1318;
+  --bg3: #161C24;
+  --emerald: #00C896;
+  --emerald-dim: rgba(0,200,150,0.12);
+  --emerald-border: rgba(0,200,150,0.25);
+  --white: #F0EDE8;
+  --muted: #6B7280;
+  --muted2: #3D4450;
+  --accent2: #C8A96E;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CURSOR */
+.cursor { width:10px;height:10px;background:var(--emerald);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transition:transform 0.15s ease;mix-blend-mode:screen; }
+.cursor-ring { width:36px;height:36px;border:1px solid rgba(0,200,150,0.4);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:all 0.25s ease; }
+
+/* NAV */
+nav {
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.4rem 4rem;
+  background:rgba(8,11,15,0.9);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.nav-logo { font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;color:var(--white);text-decoration:none; }
+.nav-logo span { color:var(--emerald); }
+.nav-links { display:flex;gap:2.5rem;list-style:none; }
+.nav-links a { font-size:0.82rem;font-weight:400;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.3s; }
+.nav-links a:hover { color:var(--white); }
+.nav-cta { font-size:0.78rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--bg);background:var(--emerald);padding:0.6rem 1.5rem;border-radius:2px;text-decoration:none;transition:opacity 0.3s; }
+.nav-cta:hover { opacity:0.85; }
+
+/* HERO */
+.hero {
+  min-height:100vh;display:flex;align-items:center;
+  padding:8rem 4rem 4rem;position:relative;overflow:hidden;
+}
+.hero-bg {
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 60% at 70% 50%, rgba(0,200,150,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(200,169,110,0.05) 0%, transparent 50%),
+    var(--bg);
+}
+.hero-grid {
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 80%);
+}
+.hero-content { position:relative;z-index:2;max-width:800px; }
+.hero-tag {
+  display:inline-flex;align-items:center;gap:0.6rem;
+  font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--emerald);letter-spacing:0.15em;
+  margin-bottom:2rem;opacity:0;animation:fadeUp 0.8s 0.2s ease forwards;
+}
+.hero-tag::before { content:'';width:24px;height:1px;background:var(--emerald); }
+.hero-name { font-family:'Cormorant Garamond',serif;font-size:clamp(4rem,9vw,8rem);font-weight:700;line-height:0.9;margin-bottom:0.3rem;opacity:0;animation:fadeUp 0.8s 0.35s ease forwards; }
+.hero-name .line2 { font-style:italic;font-weight:300;color:var(--emerald);display:block; }
+.hero-role { font-size:1rem;font-weight:300;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin:1rem 0 2.5rem;opacity:0;animation:fadeUp 0.8s 0.5s ease forwards; }
+.hero-desc { font-size:1.1rem;font-weight:300;color:rgba(240,237,232,0.65);line-height:1.8;max-width:500px;margin-bottom:3rem;opacity:0;animation:fadeUp 0.8s 0.65s ease forwards; }
+.hero-actions { display:flex;gap:1.2rem;flex-wrap:wrap;opacity:0;animation:fadeUp 0.8s 0.8s ease forwards; }
+.btn-primary { display:inline-flex;align-items:center;gap:0.6rem;padding:0.9rem 2rem;background:var(--emerald);color:var(--bg);font-size:0.85rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;border-radius:2px;transition:all 0.3s; }
+.btn-primary:hover { transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,200,150,0.25); }
+.btn-ghost { display:inline-flex;align-items:center;gap:0.6rem;padding:0.9rem 2rem;border:1px solid rgba(255,255,255,0.15);color:var(--white);font-size:0.85rem;font-weight:400;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;border-radius:2px;transition:all 0.3s; }
+.btn-ghost:hover { border-color:var(--emerald);color:var(--emerald); }
+
+/* HERO AVATAR placeholder */
+.hero-avatar {
+  position:absolute;right:4rem;top:50%;transform:translateY(-50%);
+  z-index:2;
+  opacity:0;animation:fadeLeft 0.8s 0.9s ease forwards;
+}
+.avatar-circle {
+  width:260px;height:260px;border-radius:50%;
+  border:2px solid var(--emerald-border);
+  background:var(--bg2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.avatar-circle::before {
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%, rgba(0,200,150,0.15), transparent 70%);
+}
+.avatar-placeholder { font-size:5rem;line-height:1; }
+.avatar-label { font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--emerald);letter-spacing:0.15em;margin-top:0.5rem;position:relative; }
+.avatar-ring {
+  position:absolute;inset:-12px;border-radius:50%;
+  border:1px dashed rgba(0,200,150,0.2);
+  animation:spinRing 20s linear infinite;
+}
+.avatar-dot {
+  position:absolute;top:-4px;left:50%;transform:translateX(-50%);
+  width:8px;height:8px;background:var(--emerald);border-radius:50%;
+}
+@keyframes spinRing { to { transform: rotate(360deg); } }
+
+/* HERO STATS */
+.hero-stats { position:absolute;right:4rem;bottom:5rem;display:flex;flex-direction:column;gap:2rem;opacity:0;animation:fadeLeft 0.8s 1s ease forwards; }
+.stat-item { text-align:right; }
+.stat-num { font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:600;color:var(--white);line-height:1; }
+.stat-num span { color:var(--emerald); }
+.stat-label { font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted); }
+
+/* SECTION */
+.section { padding:7rem 4rem;max-width:1200px;margin:0 auto; }
+.section-header { display:flex;align-items:baseline;gap:1.5rem;margin-bottom:4rem; }
+.section-num { font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--emerald);letter-spacing:0.1em; }
+.section-title { font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,4vw,3.5rem);font-weight:600;line-height:1.05; }
+.section-title em { font-style:italic;font-weight:300;color:var(--muted); }
+.full-divider { height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent); }
+
+/* SERVICES */
+.services-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5px;background:var(--muted2);border:1px solid var(--muted2); }
+.service-card { background:var(--bg2);padding:2.5rem 2rem;position:relative;overflow:hidden;transition:background 0.4s; }
+.service-card:hover { background:var(--bg3); }
+.service-card::before { content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--emerald),transparent);transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease; }
+.service-card:hover::before { transform:scaleX(1); }
+.service-icon { width:44px;height:44px;background:var(--emerald-dim);border:1px solid var(--emerald-border);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:1.5rem; }
+.service-name { font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;margin-bottom:0.6rem; }
+.service-desc { font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem; }
+.service-includes { list-style:none;margin-bottom:1.5rem; }
+.service-includes li { font-size:0.8rem;color:rgba(240,237,232,0.6);padding:0.35rem 0;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:0.5rem; }
+.service-includes li::before { content:'→';color:var(--emerald);font-size:0.72rem; }
+.service-footer { display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto; }
+.service-price { font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600; }
+.service-price small { font-family:'Outfit',sans-serif;font-size:0.72rem;font-weight:400;color:var(--muted);display:block; }
+.service-delay {
+  font-family:'JetBrains Mono',monospace;font-size:0.65rem;
+  color:var(--accent2);background:rgba(200,169,110,0.1);
+  border:1px solid rgba(200,169,110,0.25);
+  padding:0.3rem 0.7rem;border-radius:2px;
+  text-align:center;
+}
+
+/* PROJECTS */
+.projects-grid { display:grid;grid-template-columns:1fr 1fr;gap:2rem; }
+.project-card {
+  background:var(--bg2);border:1px solid rgba(255,255,255,0.05);
+  border-radius:4px;overflow:hidden;
+  transition:all 0.4s ease;
+}
+.project-card:hover { transform:translateY(-6px);border-color:var(--emerald-border);box-shadow:0 24px 60px rgba(0,0,0,0.4); }
+.project-card.featured { grid-column:1/-1; }
+
+/* Project mockup screen */
+.project-screen {
+  height:220px;position:relative;overflow:hidden;
+  background:var(--bg3);
+}
+.project-card.featured .project-screen { height:300px; }
+
+/* Finance App Mockup */
+.mock-finance {
+  background:linear-gradient(135deg,#0A1628 0%,#0D2137 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:1.5rem;
+}
+.mock-finance-inner {
+  width:160px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;padding:1rem;
+}
+.mock-fi-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem; }
+.mock-fi-title { font-size:0.55rem;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace; }
+.mock-fi-dot { width:5px;height:5px;background:#00C896;border-radius:50%; }
+.mock-fi-amount { font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:#fff;line-height:1;margin-bottom:0.3rem; }
+.mock-fi-sub { font-size:0.5rem;color:rgba(255,255,255,0.3);margin-bottom:0.8rem; }
+.mock-fi-bars { display:flex;gap:4px;align-items:flex-end;height:36px; }
+.mock-bar { flex:1;border-radius:2px 2px 0 0; }
+.mock-fi-tags { display:flex;gap:4px;flex-wrap:wrap;margin-top:0.6rem; }
+.mock-fi-tag { font-size:0.4rem;padding:2px 5px;background:rgba(0,200,150,0.15);border-radius:2px;color:#00C896; }
+
+/* Canards & Lapins Mockup */
+.mock-farm {
+  background:linear-gradient(135deg,#0A1F0D 0%,#0D2B10 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:1.5rem;gap:1rem;
+}
+.mock-farm-card {
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);
+  border-radius:8px;padding:0.8rem;width:120px;
+}
+.mock-farm-icon { font-size:1.5rem;margin-bottom:0.4rem; }
+.mock-farm-name { font-size:0.5rem;color:rgba(255,255,255,0.6);margin-bottom:0.3rem;font-family:'JetBrains Mono',monospace; }
+.mock-farm-stat { font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:#4ade80; }
+.mock-farm-sub { font-size:0.42rem;color:rgba(255,255,255,0.3); }
+.mock-farm-btn { margin-top:0.6rem;background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.3);border-radius:3px;padding:3px 6px;font-size:0.42rem;color:#4ade80;text-align:center; }
+
+/* Streetwear Mockup */
+.mock-street {
+  background:linear-gradient(135deg,#111 0%,#1a1a1a 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;gap:1.5rem;
+  position:relative;overflow:hidden;
+}
+.mock-street::before {
+  content:'OTTIS';
+  position:absolute;font-family:'Cormorant Garamond',serif;
+  font-size:5rem;font-weight:900;
+  color:rgba(255,255,255,0.03);
+  letter-spacing:0.3em;
+  white-space:nowrap;
+}
+.mock-street-product {
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+  border-radius:6px;overflow:hidden;width:100px;flex-shrink:0;
+}
+.mock-street-img {
+  height:80px;background:linear-gradient(135deg,#2a2a2a,#1a1a1a);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;
+}
+.mock-street-info { padding:0.5rem; }
+.mock-street-pname { font-size:0.48rem;color:rgba(255,255,255,0.7);margin-bottom:2px;font-family:'JetBrains Mono',monospace; }
+.mock-street-price { font-family:'Cormorant Garamond',serif;font-size:0.85rem;font-weight:600;color:#C8A96E; }
+.mock-street-side { flex:1; }
+.mock-street-title { font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;line-height:1;margin-bottom:0.5rem;color:#fff; }
+.mock-street-cat { display:flex;gap:4px;flex-wrap:wrap;margin-bottom:0.6rem; }
+.mock-street-tag { font-size:0.4rem;padding:2px 6px;background:rgba(200,169,110,0.15);border:1px solid rgba(200,169,110,0.3);border-radius:2px;color:#C8A96E;font-family:'JetBrains Mono',monospace; }
+.mock-street-cta { display:inline-block;background:#C8A96E;color:#111;font-size:0.45rem;padding:4px 10px;border-radius:2px;font-weight:600;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em; }
+
+.project-overlay {
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom, transparent 40%, rgba(8,11,15,0.8) 100%);
+}
+
+.project-body { padding:2rem; }
+.project-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.8rem; }
+.project-name { font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;transition:color 0.3s; }
+.project-card:hover .project-name { color:var(--emerald); }
+.project-type-badge {
+  font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--emerald);background:var(--emerald-dim);border:1px solid var(--emerald-border);
+  padding:0.25rem 0.7rem;border-radius:2px;flex-shrink:0;
+}
+.project-problem { font-size:0.78rem;color:var(--accent2);margin-bottom:0.6rem;font-style:italic; }
+.project-desc { font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.2rem; }
+.project-features { display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.2rem; }
+.project-feat {
+  font-size:0.7rem;padding:0.25rem 0.6rem;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:2px;color:rgba(240,237,232,0.5);
+}
+.project-tech-row { display:flex;justify-content:space-between;align-items:center; }
+.project-tech { font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted); }
+
+/* TESTIMONIALS */
+.testimonials-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem; }
+.testi-card {
+  background:var(--bg2);border:1px solid rgba(255,255,255,0.05);border-radius:4px;
+  padding:2rem;position:relative;transition:all 0.3s;
+}
+.testi-card:hover { border-color:var(--emerald-border);transform:translateY(-3px); }
+.testi-card::before {
+  content:'"';
+  position:absolute;top:-0.5rem;left:1.5rem;
+  font-family:'Cormorant Garamond',serif;font-size:5rem;font-weight:700;
+  color:var(--emerald);opacity:0.3;line-height:1;
+}
+.testi-text { font-size:0.92rem;color:rgba(240,237,232,0.75);line-height:1.8;margin-bottom:1.5rem;font-style:italic; }
+.testi-author { display:flex;align-items:center;gap:1rem; }
+.testi-avatar {
+  width:42px;height:42px;border-radius:50%;
+  background:var(--emerald-dim);border:1px solid var(--emerald-border);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;
+}
+.testi-name { font-weight:600;font-size:0.9rem;margin-bottom:0.2rem; }
+.testi-role { font-size:0.75rem;color:var(--muted); }
+.testi-stars { color:var(--accent2);font-size:0.8rem;margin-top:0.2rem;letter-spacing:2px; }
+
+/* FAQ */
+.faq-list { max-width:800px; }
+.faq-item {
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  overflow:hidden;
+}
+.faq-question {
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.5rem 0;cursor:none;
+  transition:color 0.3s;
+}
+.faq-question:hover { color:var(--emerald); }
+.faq-q-text { font-size:1rem;font-weight:500; }
+.faq-icon {
+  width:28px;height:28px;flex-shrink:0;
+  border:1px solid rgba(255,255,255,0.1);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:var(--emerald);
+  transition:all 0.3s;
+}
+.faq-item.open .faq-icon { transform:rotate(45deg);background:var(--emerald-dim);border-color:var(--emerald-border); }
+.faq-answer {
+  font-size:0.88rem;color:var(--muted);line-height:1.8;
+  max-height:0;overflow:hidden;
+  transition:max-height 0.4s ease, padding 0.4s ease;
+}
+.faq-item.open .faq-answer { max-height:300px;padding-bottom:1.5rem; }
+
+/* CONTACT */
+.contact-wrapper { display:grid;grid-template-columns:1fr 1.2fr;gap:4rem; }
+.contact-block { display:flex;align-items:flex-start;gap:1.2rem;margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid rgba(255,255,255,0.05); }
+.contact-block:last-of-type { border-bottom:none; }
+.contact-icon { width:40px;height:40px;flex-shrink:0;background:var(--emerald-dim);border:1px solid var(--emerald-border);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:1rem; }
+.contact-block-title { font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:0.3rem; }
+.contact-block-val { font-size:0.95rem; }
+.contact-form { display:flex;flex-direction:column;gap:1.2rem; }
+.form-row { display:grid;grid-template-columns:1fr 1fr;gap:1.2rem; }
+.form-group { display:flex;flex-direction:column;gap:0.5rem; }
+.form-group label { font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted); }
+.form-group input,.form-group select,.form-group textarea {
+  background:var(--bg2);border:1px solid rgba(255,255,255,0.08);border-radius:2px;
+  padding:0.9rem 1rem;color:var(--white);font-family:'Outfit',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.3s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus { border-color:var(--emerald); }
+.form-group select { cursor:none; }
+.form-group select option { background:var(--bg2); }
+.form-group textarea { resize:vertical;min-height:120px; }
+.form-submit { display:flex;align-items:center;gap:0.8rem;background:var(--emerald);color:var(--bg);border:none;padding:1rem 2rem;font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:none;border-radius:2px;transition:all 0.3s;align-self:flex-start; }
+.form-submit:hover { transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,200,150,0.25); }
+
+/* FOOTER */
+footer { border-top:1px solid rgba(255,255,255,0.05);padding:2.5rem 4rem;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted); }
+.footer-brand { font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--white); }
+.footer-brand span { color:var(--emerald); }
+.footer-links { display:flex;gap:2rem; }
+.footer-links a { color:var(--muted);text-decoration:none;font-size:0.75rem;transition:color 0.3s; }
+.footer-links a:hover { color:var(--emerald); }
+
+/* REVEAL */
+.reveal { opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease; }
+.reveal.visible { opacity:1;transform:none; }
+
+/* TOAST */
+.toast { position:fixed;bottom:2rem;right:2rem;background:var(--emerald);color:var(--bg);padding:1rem 1.5rem;border-radius:3px;font-size:0.85rem;font-weight:500;transform:translateY(80px);opacity:0;transition:all 0.4s ease;z-index:999; }
+.toast.show { transform:none;opacity:1; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)} }
+@keyframes fadeLeft { from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)} }
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:1.2rem 2rem;}
+  .nav-links{display:none;}
+  .hero{padding:7rem 2rem 5rem;}
+  .hero-avatar,.hero-stats{display:none;}
+  .section{padding:5rem 2rem;}
+  .projects-grid{grid-template-columns:1fr;}
+  .project-card.featured{grid-column:auto;}
+  .contact-wrapper{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  footer{flex-direction:column;gap:1rem;text-align:center;}
+  .footer-links{flex-wrap:wrap;justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="toast" id="toast">✓ Message envoyé ! Je reviens vers vous dans 24h.</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Ottis<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projets">Projets</a></li>
+    <li><a href="#temoignages">Avis</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Me contacter</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Disponible pour projets · Abidjan, Côte d'Ivoire</div>
+    <h1 class="hero-name">
+      Ottis
+      <span class="line2">Real Estate</span>
+    </h1>
+    <p class="hero-role">Développeur Web &nbsp;·&nbsp; Formateur &nbsp;·&nbsp; Créateur Digital</p>
+    <p class="hero-desc">
+      Je conçois des applications web et mobiles performantes, et j'accompagne les entreprises dans leur transformation digitale — de l'idée au déploiement.
+    </p>
+    <div class="hero-actions">
+      <a href="#projets" class="btn-primary">Voir mes projets →</a>
+      <a href="#contact" class="btn-ghost">Collaborons ensemble</a>
+    </div>
+  </div>
+
+  <!-- Avatar placeholder — remplacer par ta vraie photo -->
+  <div class="hero-avatar">
+    <div class="avatar-circle">
+      <div class="avatar-ring"><div class="avatar-dot"></div></div>
+      <div class="avatar-placeholder">🧑🏾‍💻</div>
+      <div class="avatar-label">VOTRE PHOTO ICI</div>
+    </div>
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- SERVICES -->
+<section class="section reveal" id="services">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Ce que je <em>fais</em> pour vous</h2>
+  </div>
+  <div class="services-grid">
+
+    <div class="service-card">
+      <div class="service-icon">🌐</div>
+      <div class="service-name">Site Vitrine</div>
+      <div class="service-desc">Un site professionnel qui représente votre marque et attire vos clients 24h/24.</div>
+      <ul class="service-includes">
+        <li>Design sur mesure & responsive</li>
+        <li>Optimisation SEO incluse</li>
+        <li>Formulaire de contact</li>
+        <li>Formation à l'utilisation</li>
+      </ul>
+      <div class="service-footer">
+        <div class="service-price">80 000 F<small>à partir de</small></div>
+        <div class="service-delay">⏱ 7 jours</div>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon">🖥️</div>
+      <div class="service-name">Application Web</div>
+      <div class="service-desc">Des outils sur mesure pour gérer vos données, vos ventes et automatiser vos processus.</div>
+      <ul class="service-includes">
+        <li>Tableau de bord & statistiques</li>
+        <li>Base de données sécurisée</li>
+        <li>Interface intuitive</li>
+        <li>Support post-livraison</li>
+      </ul>
+      <div class="service-footer">
+        <div class="service-price">Sur devis<small>selon complexité</small></div>
+        <div class="service-delay">⏱ 2–4 sem.</div>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon">📱</div>
+      <div class="service-name">Application Mobile</div>
+      <div class="service-desc">Des apps mobiles légères et rapides, pensées pour l'usage quotidien en Afrique.</div>
+      <ul class="service-includes">
+        <li>Android & iOS compatible</li>
+        <li>Notifications push</li>
+        <li>Mode hors-ligne possible</li>
+        <li>Publication sur les stores</li>
+      </ul>
+      <div class="service-footer">
+        <div class="service-price">Sur devis<small>selon complexité</small></div>
+        <div class="service-delay">⏱ 3–6 sem.</div>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon">🎓</div>
+      <div class="service-name">Formation HTML/CSS</div>
+      <div class="service-desc">Apprends à créer tes propres sites depuis zéro avec un accompagnement 100% personnalisé.</div>
+      <ul class="service-includes">
+        <li>HTML5 & CSS3 modernes</li>
+        <li>Projets pratiques réels</li>
+        <li>Responsive design</li>
+        <li>Certificat de formation</li>
+      </ul>
+      <div class="service-footer">
+        <div class="service-price">50 000 F<small>par élève</small></div>
+        <div class="service-delay">⏱ 4 semaines</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- PROJETS -->
+<section class="section reveal" id="projets">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Projets <em>réalisés</em></h2>
+  </div>
+  <div class="projects-grid">
+
+    <!-- Finance App — Featured -->
+    <div class="project-card featured">
+      <div class="project-screen mock-finance">
+        <div class="mock-finance-inner">
+          <div class="mock-fi-header">
+            <span class="mock-fi-title">FINANCE PERSO</span>
+            <div class="mock-fi-dot"></div>
+          </div>
+          <div class="mock-fi-amount">485 200 F</div>
+          <div class="mock-fi-sub">Solde disponible ce mois</div>
+          <div class="mock-fi-bars">
+            <div class="mock-bar" style="height:80%;background:rgba(0,200,150,0.5)"></div>
+            <div class="mock-bar" style="height:60%;background:rgba(0,200,150,0.4)"></div>
+            <div class="mock-bar" style="height:90%;background:rgba(0,200,150,0.6)"></div>
+            <div class="mock-bar" style="height:45%;background:rgba(0,200,150,0.35)"></div>
+            <div class="mock-bar" style="height:70%;background:rgba(0,200,150,0.5)"></div>
+            <div class="mock-bar" style="height:55%;background:rgba(0,200,150,0.4)"></div>
+          </div>
+          <div class="mock-fi-tags">
+            <span class="mock-fi-tag">Revenus</span>
+            <span class="mock-fi-tag">Dépenses</span>
+            <span class="mock-fi-tag">Épargne</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-header">
+          <div class="project-name">Finance Perso</div>
+          <span class="project-type-badge">📱 Mobile App</span>
+        </div>
+        <div class="project-problem">Problème résolu : beaucoup de gens perdent de l'argent sans savoir où il va.</div>
+        <div class="project-desc">Application mobile de gestion stricte des finances personnelles. Suivi des dépenses, revenus, budgets mensuels et objectifs d'épargne — tout en temps réel avec des graphiques clairs.</div>
+        <div class="project-features">
+          <span class="project-feat">Tableau de bord</span>
+          <span class="project-feat">Catégories de dépenses</span>
+          <span class="project-feat">Objectifs d'épargne</span>
+          <span class="project-feat">Alertes budget</span>
+          <span class="project-feat">Rapports mensuels</span>
+        </div>
+        <div class="project-tech-row">
+          <div class="project-tech">React Native · Firebase · Charts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Farm App -->
+    <div class="project-card">
+      <div class="project-screen mock-farm">
+        <div class="mock-farm-card">
+          <div class="mock-farm-icon">🦆</div>
+          <div class="mock-farm-name">CANARDS</div>
+          <div class="mock-farm-stat">142</div>
+          <div class="mock-farm-sub">en stock · +12 ce mois</div>
+          <div class="mock-farm-btn">Commander →</div>
+        </div>
+        <div class="mock-farm-card">
+          <div class="mock-farm-icon">🐇</div>
+          <div class="mock-farm-name">LAPINS</div>
+          <div class="mock-farm-stat">89</div>
+          <div class="mock-farm-sub">en stock · +8 ce mois</div>
+          <div class="mock-farm-btn">Commander →</div>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-header">
+          <div class="project-name">Canards & Lapins</div>
+          <span class="project-type-badge">🖥️ Web App</span>
+        </div>
+        <div class="project-problem">Problème résolu : gérer les stocks et commandes manuellement = perte de temps et d'argent.</div>
+        <div class="project-desc">Plateforme complète pour une structure d'élevage. Gestion du stock, commandes en ligne et suivi des ventes automatisé.</div>
+        <div class="project-features">
+          <span class="project-feat">Gestion stock</span>
+          <span class="project-feat">Commandes en ligne</span>
+          <span class="project-feat">Facturation auto</span>
+        </div>
+        <div class="project-tech-row">
+          <div class="project-tech">Vue.js · Node.js · MySQL</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Streetwear -->
+    <div class="project-card">
+      <div class="project-screen mock-street">
+        <div class="mock-street-side">
+          <div class="mock-street-title">Street<br>Style</div>
+          <div class="mock-street-cat">
+            <span class="mock-street-tag">HOODIES</span>
+            <span class="mock-street-tag">TEES</span>
+            <span class="mock-street-tag">CAPS</span>
+          </div>
+          <div class="mock-street-cta">SHOP NOW →</div>
+        </div>
+        <div class="mock-street-product">
+          <div class="mock-street-img">👕</div>
+          <div class="mock-street-info">
+            <div class="mock-street-pname">OVERSIZED TEE</div>
+            <div class="mock-street-price">15 000 F</div>
+          </div>
+        </div>
+      </div>
+      <div class="project-body">
+        <div class="project-header">
+          <div class="project-name">Streetwear Brand</div>
+          <span class="project-type-badge">🛍️ E-commerce</span>
+        </div>
+        <div class="project-problem">Problème résolu : vendre uniquement via WhatsApp limitait les ventes et la crédibilité de la marque.</div>
+        <div class="project-desc">Boutique en ligne et catalogue digital pour une marque de streetwear. Design immersif, catalogue produits et paiement mobile intégré.</div>
+        <div class="project-features">
+          <span class="project-feat">Catalogue produits</span>
+          <span class="project-feat">Paiement mobile</span>
+          <span class="project-feat">Gestion commandes</span>
+        </div>
+        <div class="project-tech-row">
+          <div class="project-tech">Next.js · Stripe · Tailwind</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- TÉMOIGNAGES -->
+<section class="section reveal" id="temoignages">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Ce que disent <em>mes clients</em></h2>
+  </div>
+  <div class="testimonials-grid">
+
+    <div class="testi-card">
+      <p class="testi-text">Ottis a livré notre site en moins de 10 jours, exactement comme convenu. Le résultat dépasse nos attentes — nos clients nous contactent maintenant directement via le site.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">🏪</div>
+        <div>
+          <div class="testi-name">Aya Koné</div>
+          <div class="testi-role">Gérante, Boutique Mode Abidjan</div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card">
+      <p class="testi-text">La formation HTML/CSS était claire, pratique et bien rythmée. En 4 semaines j'ai pu créer mon premier site seul. Je recommande à 100%.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">🎓</div>
+        <div>
+          <div class="testi-name">Kouamé Yao</div>
+          <div class="testi-role">Étudiant en informatique</div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card">
+      <p class="testi-text">Notre application de gestion de l'élevage a changé notre façon de travailler. On gère maintenant tout depuis un seul écran. Très professionnel.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">🐇</div>
+        <div>
+          <div class="testi-name">Moussa Traoré</div>
+          <div class="testi-role">Gérant, Élevage Traoré & Fils</div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- FAQ -->
+<section class="section reveal" id="faq">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Questions <em>fréquentes</em></h2>
+  </div>
+  <div class="faq-list">
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span class="faq-q-text">Combien de temps pour livrer un site vitrine ?</span>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-answer">En général, un site vitrine est livré en 5 à 7 jours ouvrables après validation du contenu. Si vous n'avez pas encore vos textes et images, je peux vous aider à les préparer moyennant un délai supplémentaire.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span class="faq-q-text">Je n'ai pas de texte pour mon site, vous pouvez aider ?</span>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-answer">Oui, absolument. Je propose la rédaction des textes (copywriting) dans le cadre de la prestation. Il suffit de me décrire votre activité, votre clientèle cible et les messages clés — je m'occupe du reste.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span class="faq-q-text">Comment se passe le paiement ?</span>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-answer">Le paiement se fait en deux fois : 50% au démarrage du projet, et 50% à la livraison finale. Les paiements sont acceptés via Orange Money, Wave, MTN MoMo, ou virement bancaire.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span class="faq-q-text">Est-ce que vous assurez la maintenance après livraison ?</span>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-answer">Oui. Je propose un suivi de 30 jours gratuit après livraison pour corriger d'éventuels bugs. Au-delà, des contrats de maintenance mensuelle sont disponibles à partir de 15 000 F/mois selon vos besoins.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span class="faq-q-text">Mon site sera-t-il visible sur Google ?</span>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-answer">Tous mes sites incluent une optimisation SEO de base (balises, vitesse, structure). Pour une visibilité forte sur Google, je propose aussi des prestations SEO avancées selon votre secteur d'activité.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question">
+        <span class="faq-q-text">Vous travaillez avec des clients hors de Côte d'Ivoire ?</span>
+        <div class="faq-icon">+</div>
+      </div>
+      <div class="faq-answer">Oui, je travaille à distance avec des clients partout en Afrique et dans la diaspora. Les échanges se font via WhatsApp, email ou visioconférence selon votre préférence.</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- CONTACT -->
+<section class="section reveal" id="contact">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Démarrons votre <em>projet</em></h2>
+  </div>
+  <div class="contact-wrapper">
+    <div>
+      <p style="font-size:1rem;color:rgba(240,237,232,0.6);line-height:1.8;margin-bottom:2.5rem;">Vous avez un projet en tête ? Je réponds dans les 24h. Parlons-en directement.</p>
+      <div class="contact-block">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="contact-block-title">Email</div>
+          <div class="contact-block-val">raoufanani2@gmail.com</div>
+        </div>
+      </div>
+      <div class="contact-block">
+        <div class="contact-icon">💬</div>
+        <div>
+          <div class="contact-block-title">WhatsApp</div>
+          <div class="contact-block-val">+225 07 09 78 82 72</div>
+        </div>
+      </div>
+      <div class="contact-block">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-block-title">Localisation</div>
+          <div class="contact-block-val">Abidjan, Côte d'Ivoire</div>
+        </div>
+      </div>
+      <a href="https://wa.me/2250709788272?text=Bonjour%20Ottis%2C%20je%20voudrais%20discuter%20d'un%20projet" target="_blank" class="btn-primary" style="margin-top:1rem;">
+        💬 WhatsApp direct
+      </a>
+    </div>
+
+    <form class="contact-form" id="contactForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prénom *</label>
+          <input type="text" placeholder="Jean" required>
+        </div>
+        <div class="form-group">
+          <label>Nom *</label>
+          <input type="text" placeholder="Kouassi" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" placeholder="jean@exemple.com" required>
+      </div>
+      <div class="form-group">
+        <label>Type de projet</label>
+        <select>
+          <option value="">Sélectionner...</option>
+          <option>Site vitrine — à partir de 80 000 F (7 jours)</option>
+          <option>Application web — Sur devis (2–4 semaines)</option>
+          <option>Application mobile — Sur devis (3–6 semaines)</option>
+          <option>Formation HTML/CSS — 50 000 F (4 semaines)</option>
+          <option>Maintenance / Support</option>
+          <option>Autre demande</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Message *</label>
+        <textarea placeholder="Décrivez votre projet ou votre besoin..." required></textarea>
+      </div>
+      <button type="submit" class="form-submit">Envoyer le message →</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Ottis<span>.</span></div>
+  <div class="footer-links">
+    <a href="#services">Services</a>
+    <a href="#projets">Projets</a>
+    <a href="#temoignages">Avis</a>
+    <a href="#contact">Contact</a>
+    <a href="https://wa.me/2250709788272" target="_blank">WhatsApp</a>
+  </div>
+  <div>© 2025 Ottis Real Estate · Abidjan</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx-5+'px';cursor.style.top=my-5+'px';
+});
+(function animateRing(){
+  rx+=(mx-rx-18)*0.12;ry+=(my-ry-18)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animateRing);
+})();
+document.querySelectorAll('a,button,.service-card,.project-card,.testi-card,.faq-question').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.transform='scale(2.5)';ring.style.transform='scale(1.4)';ring.style.borderColor='rgba(0,200,150,0.7)';});
+  el.addEventListener('mouseleave',()=>{cursor.style.transform='scale(1)';ring.style.transform='scale(1)';ring.style.borderColor='rgba(0,200,150,0.4)';});
+});
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(r=>obs.observe(r));
+
+// FAQ accordion
+document.querySelectorAll('.faq-question').forEach(q=>{
+  q.addEventListener('click',()=>{
+    const item=q.parentElement;
+    const isOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));
+    if(!isOpen) item.classList.add('open');
+  });
+});
+
+// Form
+document.getElementById('contactForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const toast=document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),4000);
+  e.target.reset();
+});
+
+// Nav scroll
+window.addEventListener('scroll',()=>{
+  document.querySelector('nav').style.borderBottomColor=window.scrollY>50?'rgba(255,255,255,0.08)':'rgba(255,255,255,0.04)';
+});
+</script>
+</body>
+</html>
